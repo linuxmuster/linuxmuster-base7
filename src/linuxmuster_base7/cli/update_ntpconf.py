@@ -21,6 +21,9 @@ def main():
 
     # read necessary values from setup.ini and other sources
     firewallip = getSetupValue('firewallip')
+    ntpsource = ntpSourceLine(firewallip)
+    if ntpsource.startswith('pool '):
+        printScript('* No firewallip set (setup without firewall), using ' + ntpsource + ' as time source.')
     timestamp = str(datetime.datetime.now()).replace('-', '').replace(' ', '').replace(':', '').split('.')[0]
 
     # read template
@@ -50,7 +53,7 @@ def main():
         else:
             restricted_subnets = restricted_subnets + '\nrestrict ' + subnet
     # replace placeholders with values
-    content = content.replace('@@firewallip@@', firewallip).replace('@@restricted_subnets@@', restricted_subnets).replace('@@ntpsockdir@@', environment.NTPSOCKDIR)
+    content = content.replace('@@ntpsource@@', ntpsource).replace('@@firewallip@@', firewallip).replace('@@restricted_subnets@@', restricted_subnets).replace('@@ntpsockdir@@', environment.NTPSOCKDIR)
     # write content to cfgfile
     printScript('* Writing ' + cfgfile + '.')
     writeTextfile(cfgfile, content, 'w')
