@@ -34,7 +34,7 @@ import sys
 sys.path.insert(0, '/usr/lib/linuxmuster')
 import environment
 
-from linuxmuster_base7.functions import backupCfg, getSetupValue, mySetupLogfile, printScript, readTextfile
+from linuxmuster_base7.functions import backupCfg, getSetupValue, mySetupLogfile, ntpSourceLine, printScript, readTextfile
 from linuxmuster_base7.functions import replaceInFile, setupComment
 from linuxmuster_base7.setup.helpers import runWithLog, replaceTemplateVars
 from linuxmuster_base7.setup.helpers import DO_NOT_OVERWRITE_FILES, DO_NOT_BACKUP_FILES
@@ -101,6 +101,8 @@ for f in os.listdir(environment.TPLDIR):
             '@@servername@@': servername,
             '@@serverip@@': serverip,
             '@@ntpsockdir@@': environment.NTPSOCKDIR,
+            # time source: firewall, or public pool without firewall (#219)
+            '@@ntpsource@@': ntpSourceLine(firewallip),
             # ntp.conf's per-subnet restrict lines are filled in later by
             # linuxmuster-update-ntpconf (once subnets.csv is known) - default
             # to an empty line here so the placeholder isn't left dangling in

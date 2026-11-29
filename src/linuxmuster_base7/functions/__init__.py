@@ -13,7 +13,7 @@
 
 import datetime  # re-exported: some callers do "from ...functions import datetime"
 
-from .core import tee, printLf, printScript, getSetupValue, mySetupLogfile, \
+from .core import tee, printLf, printScript, getSetupValue, mySetupLogfile, ntpSourceLine, \
     dtStr, setupComment
 from .files import readTextfile, writeTextfile, writeSecretFile, \
     replaceInFile, modIni, catFiles, backupCfg
@@ -37,7 +37,7 @@ from .security import hasNumbers, randomPassword, isValidPassword, \
 __all__ = [
     'datetime',
     # core
-    'tee', 'printLf', 'printScript', 'getSetupValue', 'mySetupLogfile',
+    'tee', 'printLf', 'printScript', 'getSetupValue', 'mySetupLogfile', 'ntpSourceLine',
     'dtStr', 'setupComment',
     # files
     'readTextfile', 'writeTextfile', 'writeSecretFile', 'replaceInFile',

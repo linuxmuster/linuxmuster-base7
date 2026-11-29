@@ -89,6 +89,24 @@ def getSetupValue(keyname):
     return rc
 
 
+# public NTP pool used when there is no firewall to take the time from
+NTP_FALLBACK_POOL = 'pool.ntp.org'
+
+
+# return the time source line for ntp.conf
+def ntpSourceLine(firewallip):
+    """Return the ntp.conf time source line.
+
+    The server takes its time from the firewall. Setups without a firewall
+    (skipfw) have an empty firewallip, which used to produce the invalid line
+    "server  iburst prefer" and left ntpsec without any time source (#219).
+    In that case fall back to the public NTP pool.
+    """
+    if isinstance(firewallip, str) and firewallip.strip():
+        return 'server ' + firewallip.strip() + ' iburst prefer'
+    return 'pool ' + NTP_FALLBACK_POOL + ' iburst'
+
+
 # return my setup logfile path
 def mySetupLogfile(fpath):
     myname = os.path.splitext(os.path.basename(fpath))[0].split('_')[1]
