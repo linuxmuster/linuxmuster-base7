@@ -15,6 +15,19 @@ from linuxmuster_base7.functions import getSetupValue, getSubnetArray, \
     printScript, readTextfile, writeTextfile
 
 
+def restrictedSubnetLines(subnets):
+    """Return the ntp.conf restrict lines for the school subnets.
+
+    ntpd/ntpsec applies only the flags of the most specific matching
+    restrict entry, so the "mssntp" of "restrict default ..." is not
+    inherited. Without it ntpd answers MS-SNTP requests from the subnets
+    unsigned and Windows domain members (NT5DS) discard the time (#218).
+    "nomodify" keeps runtime reconfiguration disabled; "noquery" is left
+    out on purpose so mode 6 monitoring from the subnets keeps working.
+    """
+    return '\n'.join('restrict ' + subnet + ' nomodify mssntp' for subnet in subnets)
+
+
 def main():
     """Update ntpsec configuration with current network settings."""
     printScript('Updating ntpsec configuration:')
@@ -41,14 +54,9 @@ def main():
     subnets = [row[0] for row in getSubnetArray()]
 
     # create config lines for restricted subnets
-    restricted_subnets = None
-    # iterate over subnets
     for subnet in subnets:
         printScript('  -  ' + subnet)
-        if restricted_subnets is None:
-            restricted_subnets = 'restrict ' + subnet
-        else:
-            restricted_subnets = restricted_subnets + '\nrestrict ' + subnet
+    restricted_subnets = restrictedSubnetLines(subnets)
     # replace placeholders with values
     content = content.replace('@@firewallip@@', firewallip).replace('@@restricted_subnets@@', restricted_subnets).replace('@@ntpsockdir@@', environment.NTPSOCKDIR)
     # write content to cfgfile
